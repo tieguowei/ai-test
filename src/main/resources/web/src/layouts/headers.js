@@ -20,9 +20,11 @@ class Headers extends React.Component {
     }).then(res => {
       if (res && res.code === 200) {
         // window.location.href = `/banshan/login?jumpto=${window.location.href}`
-        window.location.href =
-          // 'https://test-cas.baijia.com/cas/logout?service=http%3A%2F%2Flocalhost:8094%2Fbanshan%2Fcase%2FcaseList%2F1'
-          'https://cas.baijia.com/cas/logout?service=http%3A%2F%2Fqa.baijia.com%2Fbanshan%2Fcase%2FcaseList%2F1'
+        // CAS登出 - 已注释，使用简单登出
+        // window.location.href =
+        //   'https://test-cas.baijia.com/cas/logout?service=http%3A%2F%2Flocalhost:8094%2Fbanshan%2Fcase%2FcaseList%2F1'
+        //   'https://cas.baijia.com/cas/logout?service=http%3A%2F%2Fqa.baijia.com%2Fbanshan%2Fcase%2FcaseList%2F1'
+        window.location.href = '/banshan/login' // 简单登出，跳转到登录页
       } else {
         message.error(res.msg)
       }

@@ -1,8 +1,8 @@
 package com.xiaoju.framework.filter;
 
 import com.alibaba.fastjson.JSONObject;
-import com.baijia.cas.client.dto.Account;
-import com.baijia.cas.client.util.AssertionUtils;
+// import com.baijia.cas.client.dto.Account; // 已注释，使用简单登录
+// import com.baijia.cas.client.util.AssertionUtils; // 已注释，使用简单登录
 import com.xiaoju.framework.constants.enums.StatusCode;
 import com.xiaoju.framework.entity.dto.Authority;
 import com.xiaoju.framework.entity.dto.User;
@@ -12,8 +12,8 @@ import com.xiaoju.framework.mapper.UserMapper;
 import com.xiaoju.framework.util.CodecUtils;
 import com.xiaoju.framework.util.CookieUtils;
 import org.apache.tomcat.websocket.server.WsFilter;
-import org.jasig.cas.client.util.AssertionHolder;
-import org.jasig.cas.client.validation.Assertion;
+// import org.jasig.cas.client.util.AssertionHolder; // 已注释，使用简单登录
+// import org.jasig.cas.client.validation.Assertion; // 已注释，使用简单登录
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,19 +69,30 @@ public class WebSocketFilter extends FilterRegistrationBean<WsFilter> {
         public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
             HttpServletRequest req = (HttpServletRequest)request;
             HttpServletResponse resp = (HttpServletResponse)response;
-            Assertion assertion = AssertionHolder.getAssertion();
-
-            Account account = AssertionUtils.convert(assertion);
+            
+            // 简单登录认证 - 从Cookie获取用户名
+            String username = CookieUtils.getCookieValue(req, "username");
+            if (StringUtils.isEmpty(username)) {
+                LOGGER.error("用户未登录");
+                JSONObject o = new JSONObject();
+                o.put("code", StatusCode.AUTHORITY_ERROR);
+                o.put("msg", "用户未登录");
+                OutputStream out = response.getOutputStream();
+                out.write(o.toJSONString().getBytes("UTF-8"));
+                out.flush();
+                return;
+            }
+            
             // 检查数据库中是否已经存在该用户
-            User dbuser = userMapper.selectByUserName(account.getAccount());
+            User dbuser = userMapper.selectByUserName(username);
             if (dbuser == null) {
-                LOGGER.info(account.getAccount(),"用户不存在，需要创建");
+                LOGGER.info(username + "用户不存在，需要创建");
                 User user = new User();
                 //1.生成盐，对密码进行加密再保存到数据库中
                 user.setSalt(CodecUtils.generateSalt());
                 //2.默认创建管理员权限账号
                 user.setAuthorityName("ROLE_ADMIN");
-                user.setUsername(account.getAccount());
+                user.setUsername(username);
                 user.setChannel(1);
                 user.setProductLineId(1L);
                 user.setIsDelete(0);
@@ -93,10 +104,9 @@ public class WebSocketFilter extends FilterRegistrationBean<WsFilter> {
                     e.printStackTrace();
                 }
             }
-            //4.将新用户设置到cookie中去
-            CookieUtils.setCookie(req, resp, "username", account.getAccount(), 60 * 60 * 24, null, false);
+            
             try {
-                authenticateByCookie(req,account);
+                authenticateByCookie(req, username);
                 chain.doFilter(request, response);
             } catch (SecurityException e) {
                 LOGGER.error("认证失败。", e);
@@ -109,9 +119,8 @@ public class WebSocketFilter extends FilterRegistrationBean<WsFilter> {
             }
         }
 
-        private void authenticateByCookie(HttpServletRequest req,Account account) {
+        private void authenticateByCookie(HttpServletRequest req, String username) {
             if (!authorityFlag) return;
-            String username = account.getAccount();
             String authorityName = userMapper.selectByUserName(username).getAuthorityName();
 
             List<String> authorityContent = roleAuthority.get(StringUtils.isEmpty(authorityName)?"ROLE_USER":authorityName);

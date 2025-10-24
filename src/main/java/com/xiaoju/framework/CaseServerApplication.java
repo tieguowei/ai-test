@@ -2,7 +2,7 @@ package com.xiaoju.framework;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import com.baijia.cas.client.boot.configuration.EnableCasClient;
+// import com.baijia.cas.client.boot.configuration.EnableCasClient; // 已注释，使用简单登录
 
 /**
  * 启动类
@@ -11,7 +11,7 @@ import com.baijia.cas.client.boot.configuration.EnableCasClient;
  * @date 2020/11/26
  */
 @SpringBootApplication
-@EnableCasClient
+// @EnableCasClient // 已注释，使用简单登录
 public class CaseServerApplication {
 
 	public static void main(String[] args) {

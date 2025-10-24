@@ -159,12 +159,14 @@
 			<version>0.4.11</version>
 		</dependency>
 
-		<!-- cas-client 依赖 -->
+		<!-- cas-client 依赖 - 已注释，使用简单登录 -->
+		<!--
 		<dependency>
 			<groupId>com.baijia</groupId>
 			<artifactId>cas-client-sso</artifactId>
 			<version>4.1.3-SNAPSHOT</version>
 		</dependency>
+		-->
 
 	</dependencies>
 
